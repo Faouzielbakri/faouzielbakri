@@ -15,7 +15,8 @@
     "assets:generate": "tsx scripts/generate-assets.ts",
     "resume:pdf": "tsx scripts/export-resume.ts",
     "postinstall": "prisma generate",
-    "db:push": "prisma db push"
+    "db:migrate": "prisma migrate dev",
+    "db:deploy": "node --env-file=.env.local prisma/migrate.mjs"
   },
   "dependencies": {
     "@prisma/adapter-pg": "^7.10.0",
