@@ -186,13 +186,15 @@ WORLDS.laqta = {
 };
 
 WORLDS.skulk = {
-  fallbackBg: "radial-gradient(120% 90% at 85% 10%, #3b1d6e 0%, #140b2e 45%, #0d0720 100%)",
-  scrim: "none",
+  image: "/media/world-skulk.avif",
+  fallbackBg: "radial-gradient(120% 90% at 85% 10%, #3b1d6e 0%, #160c32 45%, #0f0823 100%)",
+  scrim:
+    "linear-gradient(100deg, rgba(12,6,28,0.9) 0%, rgba(12,6,28,0.6) 38%, rgba(12,6,28,0.15) 62%, rgba(12,6,28,0) 100%)",
   fg: "#fffaf3",
-  body: "rgba(255,250,243,0.86)",
-  muted: "rgba(255,250,243,0.55)",
-  chip: { bg: "rgba(167,139,250,0.1)", fg: "#ddd0ff", border: "rgba(167,139,250,0.38)" },
-  cta: { bg: "#ff7a3d", fg: "#0d0720" },
+  body: "rgba(255,250,243,0.88)",
+  muted: "rgba(255,250,243,0.58)",
+  chip: { bg: "rgba(255,250,243,0.07)", fg: "#ffe2d2", border: "rgba(255,122,61,0.38)" },
+  cta: { bg: "#ff7a3d", fg: "#0f0823" },
   link: "#ffb38a",
   Accent: NoAccent,
 };

@@ -11,7 +11,10 @@ import { useReducedMotionSafe } from "@/lib/hooks";
 import { SKULK, skulkKeys } from "@/content/skulk";
 
 const frame = "rounded-2xl border p-5 sm:p-7";
-const frameStyle = { borderColor: SKULK.lineStrong, background: "rgba(27,16,51,0.6)" };
+const frameStyle = {
+  borderColor: SKULK.lineStrong,
+  background: "linear-gradient(160deg, rgba(255,250,243,0.06), rgba(255,250,243,0.015))",
+};
 const mono = "font-mono text-[11px] uppercase tracking-[0.18em]";
 
 /* ── App: the path a request takes, and the four-way race ─────────────── */
@@ -35,8 +38,8 @@ export function RelayPath() {
               <span
                 className="grid size-9 shrink-0 place-items-center rounded-full font-mono text-xs"
                 style={{
-                  background: i === 1 ? SKULK.fox : "rgba(167,139,250,0.14)",
-                  color: i === 1 ? SKULK.night : SKULK.violet,
+                  background: i === 1 ? SKULK.fox : "rgba(255,250,243,0.08)",
+                  color: i === 1 ? SKULK.night : SKULK.cream,
                 }}
               >
                 {i + 1}
@@ -90,7 +93,7 @@ export function ExitRace() {
         <p className={mono} style={{ color: SKULK.muted }}>
           Four lookups, sent at once
         </p>
-        <p className={mono} style={{ color: SKULK.teal }}>
+        <p className={mono} style={{ color: SKULK.fox }}>
           first valid answer wins
         </p>
       </div>
@@ -102,11 +105,11 @@ export function ExitRace() {
               <span className="font-mono text-xs" style={{ color: won ? SKULK.cream : SKULK.muted }}>
                 {lane.name}
               </span>
-              <span className="relative h-2 overflow-hidden rounded-full" style={{ background: "rgba(167,139,250,0.12)" }}>
+              <span className="relative h-2 overflow-hidden rounded-full" style={{ background: "rgba(255,250,243,0.08)" }}>
                 <motion.span
                   key={run}
                   className="absolute inset-y-0 left-0 rounded-full"
-                  style={{ background: won ? SKULK.teal : "rgba(167,139,250,0.45)" }}
+                  style={{ background: won ? SKULK.fox : "rgba(255,250,243,0.28)" }}
                   initial={{ width: reduced ? `${(lane.ms / slowest) * 100}%` : "0%" }}
                   animate={{ width: `${(lane.ms / slowest) * 100}%` }}
                   transition={{ duration: reduced ? 0 : (lane.ms / slowest) * 2.2, ease: "linear" }}
@@ -114,7 +117,7 @@ export function ExitRace() {
               </span>
               <span
                 className="text-right font-mono text-xs"
-                style={{ color: won ? SKULK.teal : SKULK.muted }}
+                style={{ color: won ? SKULK.fox : SKULK.muted }}
               >
                 {lane.ms} ms
               </span>
@@ -231,7 +234,7 @@ export function CanvasSeedDemo() {
           <p className="text-sm" style={{ color: SKULK.muted }}>
             Read back from the canvas
           </p>
-          <p className="mt-1 font-mono text-3xl tracking-tight sm:text-4xl" style={{ color: SKULK.teal }}>
+          <p className="mt-1 font-mono text-3xl tracking-tight sm:text-4xl" style={{ color: SKULK.amber }}>
             {current}
           </p>
           <p className="mt-2 min-h-5 text-sm" style={{ color: stable ? SKULK.teal : SKULK.muted }}>
@@ -278,7 +281,7 @@ export function CheckInFlow() {
         <p className={mono} style={{ color: SKULK.fox }}>
           The app
         </p>
-        <p className={mono} style={{ color: SKULK.violet }}>
+        <p className={mono} style={{ color: SKULK.cream }}>
           The server
         </p>
       </div>
@@ -295,8 +298,8 @@ export function CheckInFlow() {
             <span
               className="max-w-[85%] rounded-2xl border px-4 py-3 text-sm leading-relaxed sm:text-[15px]"
               style={{
-                borderColor: m.from === "server" ? "rgba(167,139,250,0.4)" : "rgba(255,122,61,0.4)",
-                background: m.from === "server" ? "rgba(167,139,250,0.08)" : "rgba(255,122,61,0.08)",
+                borderColor: m.from === "server" ? "rgba(255,250,243,0.22)" : "rgba(255,122,61,0.45)",
+                background: m.from === "server" ? "rgba(255,250,243,0.05)" : "rgba(255,122,61,0.09)",
                 color: SKULK.cream,
               }}
             >

@@ -170,6 +170,15 @@
     },
     {
       "type": "image",
+      "id": "world-skulk",
+      "model": "gemini-3.1-flash-image",
+      "standalone": true,
+      "prompt": "Cinematic dark technology scene at night: a fan of seven translucent glass browser windows floating in the air above a deep-purple glass desk, each window lit from within by a different colour (fox orange, hot pink, violet, teal, amber) and showing only blank abstract interface shapes, arranged like a hand of cards receding into depth. Behind them, on the right, a sculptural origami paper fox with softly glowing orange and pink edges sits watching, calm and clever. Deep indigo-violet ambience (#0d0720 to #3b1d6e), soft bokeh points of light like distant city windows, gentle volumetric glow and reflections on the glass desk, sleek and quietly mysterious, photorealistic 3D render, high detail. Composition keeps the left half of the frame darker and emptier for text overlay. No text, no words, no letters, no people, no logos. 16:9 aspect ratio.",
+      "aspectRatio": "16:9",
+      "output": "public/media/world-skulk.avif"
+    },
+    {
+      "type": "image",
       "id": "og-default",
       "model": "gemini-3.1-flash-image",
       "prompt": "Cinematic editorial banner background: a wide warm cream canvas with soft volumetric golden light entering from the top right, a subtle Moroccan geometric line pattern fading into the lower left corner, terracotta and saffron accents, completely empty center-left area reserved for typography overlay. 16:9 aspect ratio.",

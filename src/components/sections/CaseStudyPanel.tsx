@@ -9,6 +9,7 @@ import { ResoPanel } from "./panels/ResoPanel";
 import { WebTradePanel } from "./panels/WebTradePanel";
 import { BelmoPanel } from "./panels/BelmoPanel";
 import { LaqtaPanel } from "./panels/LaqtaPanel";
+import { SkulkPanel } from "./panels/SkulkPanel";
 import {
   ChipRow,
   CtaRow,
@@ -24,6 +25,7 @@ const PANELS: Record<string, React.FC<PanelProps>> = {
   webtrade: WebTradePanel,
   belmo: BelmoPanel,
   laqta: LaqtaPanel,
+  skulk: SkulkPanel,
 };
 
 /** Generic fallback for any future featured project without a bespoke panel. */

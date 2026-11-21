@@ -11,10 +11,12 @@
  * Everything is read in the browser and kept in component state; this
  * component sends nothing anywhere.
  */
+import Image from "next/image";
+import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { useMotionValueEvent, useScroll } from "motion/react";
+import { useInView, useMotionValueEvent, useScroll } from "motion/react";
 import { useReducedMotionSafe } from "@/lib/hooks";
-import { SKULK } from "@/content/skulk";
+import { SKULK, SKULK_URL } from "@/content/skulk";
 
 type Row = { id: string; label: string; profile: string };
 
@@ -139,12 +141,31 @@ export function FingerprintDuel() {
   const scene = useRef<HTMLDivElement | null>(null);
   const [mine, setMine] = useState<Record<string, string> | null>(null);
   const [scrolled, setScrolled] = useState(0);
+  // Pinning the scene needs room: on small screens the card is taller than the
+  // space left under the headline, so there the rows rewrite on a timer instead.
+  const [wide, setWide] = useState(false);
+  const card = useRef<HTMLDivElement | null>(null);
+  const cardInView = useInView(card, { amount: 0.6 });
+  const [ticked, setTicked] = useState(0);
 
   useEffect(() => {
     // Reads the visitor's own browser; only possible after mount.
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setMine(readBrowser());
+    const query = window.matchMedia("(min-width: 1024px)");
+    const sync = () => setWide(query.matches);
+    sync();
+    query.addEventListener("change", sync);
+    return () => query.removeEventListener("change", sync);
   }, []);
+
+  const pinned = wide && !reduced;
+
+  useEffect(() => {
+    if (pinned || reduced || !cardInView || ticked >= ROWS.length) return;
+    const timer = window.setTimeout(() => setTicked((t) => t + 1), ticked === 0 ? 1400 : 420);
+    return () => window.clearTimeout(timer);
+  }, [pinned, reduced, cardInView, ticked]);
 
   const { scrollYProgress } = useScroll({ target: scene, offset: ["start start", "end end"] });
   useMotionValueEvent(scrollYProgress, "change", (p) => {
@@ -153,90 +174,108 @@ export function FingerprintDuel() {
     setScrolled((prev) => (prev === next ? prev : next));
   });
 
-  // Without motion there is no scroll scene: every row is shown rewritten.
-  const rewritten = reduced ? ROWS.length : scrolled;
+  // Without motion there is no scene at all: every row is shown rewritten.
+  const rewritten = reduced ? ROWS.length : pinned ? scrolled : ticked;
   const done = rewritten >= ROWS.length;
 
   return (
-    <div ref={scene} className={reduced ? "relative" : "relative h-[300vh]"}>
+    <div ref={scene} className={pinned ? "relative h-[300vh]" : "relative"}>
       <div
-        className={`overflow-hidden ${reduced ? "py-28" : "sticky top-0 flex min-h-screen items-center py-24"}`}
+        className={`relative overflow-hidden ${pinned ? "sticky top-0 flex min-h-screen items-center pb-16 pt-28" : "pb-20 pt-28"}`}
         style={{ background: SKULK.night }}
       >
-        {/* glow + grid */}
-        <div aria-hidden className="pointer-events-none absolute inset-0">
-          <div
-            className="absolute -left-40 top-[-10%] size-[42rem] rounded-full opacity-50 blur-[120px]"
-            style={{ background: "radial-gradient(circle, #7c3aed 0%, transparent 65%)" }}
+        {/* the world: a fan of real Skulk windows, with the fox looking over them */}
+        <div aria-hidden className="absolute inset-0">
+          <Image
+            src="/media/world-skulk.avif"
+            alt=""
+            fill
+            priority
+            sizes="100vw"
+            className="object-cover object-[96%_center] lg:object-[68%_center]"
           />
           <div
-            className="absolute -right-40 bottom-[-20%] size-[38rem] rounded-full blur-[130px] transition-opacity duration-700"
+            className="absolute inset-0"
             style={{
-              background: `radial-gradient(circle, ${done ? SKULK.teal : SKULK.pink} 0%, transparent 65%)`,
-              opacity: 0.28,
+              background:
+                "linear-gradient(100deg, rgba(12,6,28,0.9) 0%, rgba(12,6,28,0.62) 42%, rgba(12,6,28,0.3) 70%, rgba(12,6,28,0.45) 100%)",
             }}
           />
+          <div className="absolute inset-0 lg:hidden" style={{ background: "rgba(12,6,28,0.5)" }} />
           <div
-            className="absolute inset-0 opacity-[0.07]"
-            style={{
-              backgroundImage:
-                "linear-gradient(rgba(255,250,243,0.6) 1px, transparent 1px), linear-gradient(90deg, rgba(255,250,243,0.6) 1px, transparent 1px)",
-              backgroundSize: "56px 56px",
-              maskImage: "radial-gradient(ellipse at center, black 30%, transparent 75%)",
-            }}
+            className="absolute inset-x-0 bottom-0 h-40"
+            style={{ background: `linear-gradient(180deg, transparent, ${SKULK.night})` }}
           />
         </div>
 
-        <div className="rail relative grid w-full items-center gap-10 lg:grid-cols-[5fr_6fr] lg:gap-16">
-          {/* headline */}
+        <div className="rail relative grid w-full items-center gap-10 lg:grid-cols-[6fr_5fr] lg:gap-14">
+          {/* house hero: back link, role, wordmark, the line that changes */}
           <div>
-            <p
-              className="font-mono text-xs uppercase tracking-[0.24em]"
-              style={{ color: done ? SKULK.teal : SKULK.pink }}
+            <Link
+              href="/#work"
+              className="font-mono text-xs uppercase tracking-[0.2em] transition-opacity hover:opacity-70"
+              style={{ color: SKULK.muted }}
             >
-              {done ? "What this page reads now" : "What this page can read about you"}
+              ← All work
+            </Link>
+            <p className="mt-10 font-mono text-xs uppercase tracking-[0.3em]" style={{ color: SKULK.muted }}>
+              Founder — sole engineer
             </p>
             <h1
-              className="font-display mt-5 text-balance font-bold leading-[0.95]"
-              style={{ fontSize: "clamp(2.5rem, 6.4vw, 5.25rem)", color: SKULK.cream }}
+              className="font-display mt-3 font-bold uppercase leading-none"
+              style={{ fontSize: "clamp(3.75rem, 10vw, 8.5rem)", color: SKULK.cream }}
+            >
+              Skulk<span style={{ color: SKULK.fox }}>.</span>
+            </h1>
+            <p
+              className="font-display mt-6 max-w-xl text-balance font-bold leading-[1.08]"
+              style={{ fontSize: "clamp(1.6rem, 3.1vw, 2.6rem)", color: SKULK.cream }}
             >
               {done ? (
                 <>
-                  Now it reads <span style={{ color: SKULK.teal }}>someone else.</span>
+                  Now it reads <span style={{ color: SKULK.fox }}>someone else.</span>
                 </>
               ) : (
                 <>
-                  Every site you open <span style={{ color: SKULK.pink }}>reads this.</span>
+                  Every site you open <span style={{ color: SKULK.fox }}>reads this.</span>
                 </>
               )}
-            </h1>
-            <p className="mt-6 max-w-md text-lg leading-relaxed" style={{ color: SKULK.body }}>
+            </p>
+            <p className="mt-5 max-w-md text-lg leading-relaxed" style={{ color: SKULK.body }}>
               {done
-                ? "Same computer, a different device, in a different country. That is one Skulk profile. The app keeps as many as you need, each in a browser of its own."
-                : "No cookie, no login. A page can ask your browser these questions and get these answers. Together they are close to a serial number."}
+                ? "Same computer, a different device, in a different country. That is one Skulk profile, and the app keeps as many as you need."
+                : "An anti-detect browser. The card is your own browser, read just now by this page, the way any site can."}
             </p>
-            <p className="mt-6 font-mono text-xs" style={{ color: SKULK.muted }}>
-              {reduced
-                ? "Read in your browser just now. This readout stays on this page."
-                : done
-                  ? "Read in your browser just now. This readout stays on this page."
-                  : "Scroll. Skulk takes it from here ↓"}
-            </p>
+            <div className="mt-8 flex flex-wrap items-center gap-5">
+              <a
+                href={SKULK_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="rounded-full px-6 py-3 text-sm font-medium transition-transform duration-200 hover:scale-[1.04]"
+                style={{ background: SKULK.fox, color: SKULK.night }}
+              >
+                Visit Skulk ↗
+              </a>
+              <span className="font-mono text-xs uppercase tracking-[0.2em]" style={{ color: SKULK.amber }}>
+                {reduced || done ? "Read here, kept here" : pinned ? "Scroll: Skulk takes over ↓" : "Watch the card ↓"}
+              </span>
+            </div>
           </div>
 
           {/* readout */}
           <div
-            className="rounded-2xl border p-1.5 shadow-[0_40px_120px_-40px_rgba(124,58,237,0.7)] backdrop-blur"
-            style={{ borderColor: SKULK.lineStrong, background: "rgba(27,16,51,0.72)" }}
+            ref={card}
+            className="rounded-2xl border shadow-[0_40px_120px_-30px_rgba(8,4,20,0.9)] backdrop-blur-xl"
+            style={{ borderColor: "rgba(255,250,243,0.16)", background: "rgba(18,9,40,0.72)" }}
           >
             <div
-              className="flex items-center justify-between rounded-t-xl px-4 py-3 font-mono text-[11px] uppercase tracking-[0.18em] sm:px-5"
-              style={{ color: SKULK.muted, borderBottom: `1px solid ${SKULK.line}` }}
+              className="flex items-center justify-between px-5 py-3.5 font-mono text-[11px] uppercase tracking-[0.18em]"
+              style={{ color: SKULK.muted, borderBottom: "1px solid rgba(255,250,243,0.1)" }}
             >
               <span className="flex items-center gap-2">
                 <span
                   className="size-2 rounded-full transition-colors duration-500"
-                  style={{ background: done ? SKULK.teal : SKULK.pink }}
+                  style={{ background: done ? SKULK.fox : SKULK.cream }}
                 />
                 {done ? "profile #12 · studio shop" : "this browser"}
               </span>
@@ -251,8 +290,10 @@ export function FingerprintDuel() {
                 return (
                   <div
                     key={row.id}
-                    className="grid grid-cols-[7.5rem_1fr] items-baseline gap-3 px-4 py-3 sm:grid-cols-[9.5rem_1fr] sm:px-5 sm:py-3.5"
-                    style={{ borderBottom: i < ROWS.length - 1 ? `1px solid ${SKULK.line}` : undefined }}
+                    className="grid grid-cols-[7rem_1fr] items-baseline gap-3 px-5 py-3 sm:grid-cols-[9rem_1fr]"
+                    style={{
+                      borderBottom: i < ROWS.length - 1 ? "1px solid rgba(255,250,243,0.07)" : undefined,
+                    }}
                   >
                     <dt className="text-sm" style={{ color: SKULK.muted }}>
                       {row.label}
@@ -265,7 +306,7 @@ export function FingerprintDuel() {
                       )}
                       <span
                         className="truncate transition-colors duration-300"
-                        style={{ color: flipped ? SKULK.teal : SKULK.cream }}
+                        style={{ color: flipped ? SKULK.amber : SKULK.cream }}
                       >
                         <Shuffle value={flipped ? row.profile : own} still={reduced} />
                       </span>

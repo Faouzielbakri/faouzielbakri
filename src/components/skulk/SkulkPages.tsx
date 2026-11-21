@@ -20,20 +20,29 @@ import {
 import { FingerprintDuel } from "./FingerprintDuel";
 import { CanvasSeedDemo, CheckInFlow, ExitRace, KeysMap, RelayPath } from "./visuals";
 
+/** One accent across the section, as on every other case study. */
 const PART_COLOR: Record<string, string> = {
   app: SKULK.fox,
-  engine: SKULK.pink,
-  cloud: SKULK.violet,
-  security: SKULK.teal,
+  engine: SKULK.fox,
+  cloud: SKULK.fox,
+  security: SKULK.fox,
 };
 
 const kicker = "font-mono text-xs uppercase tracking-[0.24em]";
-/** Every hairline inside the section uses Skulk's violet unless a style says otherwise. */
-const ROOT = "[&_*]:border-[rgba(167,139,250,0.18)]";
+
+/** A piece of the real app behind each part card, so the cards are not empty boxes. */
+const PART_ART: Record<string, string> = {
+  app: "/projects/skulk/table.avif",
+  engine: "/projects/skulk/card-device.avif",
+  cloud: "/projects/skulk/card-connection.avif",
+  security: "/projects/skulk/card-options.avif",
+};
+/** Every hairline inside the section is the same faint cream unless a style says otherwise. */
+const ROOT = "[&_*]:border-[rgba(255,250,243,0.1)]";
 
 /* ── Shared pieces ────────────────────────────────────────────────────── */
 
-/** Sticky strip that ties the hub and its four part pages together. */
+/** The strip that ties the hub and its four part pages together. */
 function Subnav({ current }: { current: "hub" | SkulkPart["slug"] }) {
   const items = [
     { slug: "hub" as const, href: "/work/skulk", label: "Overview", index: "00" },
@@ -47,8 +56,8 @@ function Subnav({ current }: { current: "hub" | SkulkPart["slug"] }) {
   return (
     <nav
       aria-label="Skulk pages"
-      className="sticky top-16 z-40 border-y backdrop-blur-md"
-      style={{ borderColor: SKULK.line, background: "rgba(13,7,32,0.82)" }}
+      className="border-y"
+      style={{ borderColor: SKULK.line, background: SKULK.night }}
     >
       <ul className="rail flex gap-1 overflow-x-auto py-2 [scrollbar-width:none]">
         {items.map((item) => {
@@ -95,7 +104,7 @@ function AppWindow({
 }) {
   return (
     <figure
-      className="overflow-hidden rounded-2xl border shadow-[0_50px_140px_-50px_rgba(124,58,237,0.75)]"
+      className="overflow-hidden rounded-2xl border shadow-[0_50px_120px_-40px_rgba(5,2,14,0.95)]"
       style={{ borderColor: SKULK.lineStrong, background: SKULK.panel }}
     >
       <div className="flex items-center gap-1.5 px-4 py-3" style={{ borderBottom: `1px solid ${SKULK.line}` }}>
@@ -168,15 +177,12 @@ export function SkulkHub({
       {/* what it is */}
       <section className="rail py-24 lg:py-32">
         <Reveal>
-          <div className="flex items-center gap-4">
-            <Image src="/projects/skulk/logo.svg" alt="" width={56} height={56} className="size-14 rounded-2xl" />
-            <p className={kicker} style={{ color: SKULK.fox }}>
-              Skulk · anti-detect browser · 2026
-            </p>
-          </div>
+          <p className={kicker} style={{ color: SKULK.fox }}>
+            What it is
+          </p>
           <h2
-            className="font-display mt-6 max-w-4xl text-balance font-bold leading-[1.02]"
-            style={{ fontSize: "var(--text-display)" }}
+            className="font-display mt-6 max-w-3xl text-balance font-bold leading-[1.06]"
+            style={{ fontSize: "clamp(2rem, 4.2vw, 3.5rem)" }}
           >
             One Mac. Many browsers. Each one a different device, somewhere else.
           </h2>
@@ -233,13 +239,24 @@ export function SkulkHub({
                 <RevealItem className="h-full">
                   <Link
                     href={`/work/skulk/${part.slug}`}
-                    className="group relative flex h-full min-h-64 flex-col justify-between overflow-hidden rounded-2xl border p-7 transition-[border-color,transform] duration-300 hover:-translate-y-1 sm:p-9"
-                    style={{ borderColor: SKULK.line, background: SKULK.night }}
+                    className="group relative flex h-full min-h-64 flex-col justify-between overflow-hidden rounded-2xl border p-7 transition-[border-color,transform] duration-300 hover:-translate-y-1 hover:!border-[rgba(255,122,61,0.55)] sm:p-9"
+                    style={{
+                      borderColor: SKULK.line,
+                      background: "linear-gradient(160deg, rgba(255,250,243,0.06), rgba(255,250,243,0.015))",
+                    }}
                   >
-                    <span
+                    <Image
+                      src={PART_ART[part.slug]}
+                      alt=""
                       aria-hidden
-                      className="pointer-events-none absolute -right-24 -top-24 size-64 rounded-full opacity-25 blur-3xl transition-opacity duration-500 group-hover:opacity-60"
-                      style={{ background: PART_COLOR[part.slug] }}
+                      width={932}
+                      height={688}
+                      sizes="(min-width: 768px) 30vw, 60vw"
+                      className="pointer-events-none absolute -right-10 -top-8 w-[62%] max-w-none rotate-[-4deg] rounded-xl opacity-25 transition-opacity duration-500 group-hover:opacity-45"
+                      style={{
+                        maskImage: "linear-gradient(210deg, black 10%, transparent 68%)",
+                        WebkitMaskImage: "linear-gradient(210deg, black 10%, transparent 68%)",
+                      }}
                     />
                     <div className="relative flex items-start justify-between gap-6">
                       <span className="font-mono text-sm" style={{ color: PART_COLOR[part.slug] }}>
@@ -275,13 +292,13 @@ export function SkulkHub({
       {/* one launch */}
       <section className="rail py-24 lg:py-32">
         <Reveal>
-          <SectionHead label="One launch, start to finish" title="What happens when you press Open." color={SKULK.teal} />
+          <SectionHead label="One launch, start to finish" title="What happens when you press Open." />
         </Reveal>
         <Reveal group as="ul" className="mt-12 grid gap-px overflow-hidden rounded-2xl border lg:grid-cols-5">
           {skulkLaunch.map((item, i) => (
             <li key={item.step} style={{ background: SKULK.deep }}>
               <RevealItem className="h-full p-6">
-                <span className="font-mono text-xs" style={{ color: SKULK.teal }}>
+                <span className="font-mono text-xs" style={{ color: SKULK.fox }}>
                   {String(i + 1).padStart(2, "0")}
                 </span>
                 <h3 className="font-display mt-4 text-xl font-bold">{item.step}</h3>
@@ -298,7 +315,7 @@ export function SkulkHub({
       <section style={{ background: SKULK.deep }}>
         <div className="rail py-24 lg:py-32">
           <Reveal>
-            <SectionHead label="Where it stands" title="What is proven, and what is not yet." color={SKULK.amber} />
+            <SectionHead label="Where it stands" title="What is proven, and what is not yet." />
             <p className="mt-6 max-w-2xl text-lg leading-relaxed" style={{ color: SKULK.body }}>
               Skulk is new. This is the line between what runs today and what is written but still
               has to be shown working.
@@ -330,8 +347,17 @@ export function SkulkHub({
       </section>
 
       {/* close */}
-      <section className="rail py-24 text-center lg:py-32">
-        <Reveal>
+      <section className="relative overflow-hidden">
+        <div aria-hidden className="absolute inset-0">
+          <Image src="/media/world-skulk.avif" alt="" fill sizes="100vw" className="object-cover object-[70%_40%] opacity-80" />
+          <div
+            className="absolute inset-0"
+            style={{
+              background: `linear-gradient(180deg, ${SKULK.deep} 0%, rgba(12,6,28,0.55) 45%, ${SKULK.night} 100%)`,
+            }}
+          />
+        </div>
+        <Reveal className="rail relative py-32 text-center lg:py-44">
           <h2
             className="font-display mx-auto max-w-3xl text-balance font-bold leading-[1.02]"
             style={{ fontSize: "var(--text-display)" }}
@@ -424,7 +450,7 @@ function PatchTable() {
     <section style={{ background: SKULK.deep }}>
       <div className="rail py-24 lg:py-28">
         <Reveal>
-          <SectionHead label="All eight patches" title="What each one does, and how far it is proven." color={SKULK.pink} />
+          <SectionHead label="All eight patches" title="What each one does, and how far it is proven." />
         </Reveal>
         <Reveal group as="ul" className="mt-12 overflow-hidden rounded-2xl border">
           {skulkPatches.map((patch, i) => (
@@ -468,13 +494,24 @@ export function SkulkPartPage({ part }: { part: SkulkPart }) {
       {/* hero */}
       <header className="relative overflow-hidden pt-36 pb-20 lg:pt-44 lg:pb-28">
         <div aria-hidden className="pointer-events-none absolute inset-0">
-          <div
-            className="absolute -right-32 -top-32 size-[40rem] rounded-full opacity-30 blur-[130px]"
-            style={{ background: `radial-gradient(circle, ${color} 0%, transparent 65%)` }}
+          <Image
+            src="/media/world-skulk.avif"
+            alt=""
+            fill
+            priority
+            sizes="100vw"
+            className="object-cover object-[96%_center] opacity-60 lg:object-[72%_center] lg:opacity-70"
           />
           <div
-            className="absolute -left-40 bottom-[-30%] size-[36rem] rounded-full opacity-40 blur-[120px]"
-            style={{ background: "radial-gradient(circle, #7c3aed 0%, transparent 65%)" }}
+            className="absolute inset-0"
+            style={{
+              background:
+                "linear-gradient(100deg, rgba(12,6,28,0.94) 0%, rgba(12,6,28,0.8) 45%, rgba(12,6,28,0.5) 100%)",
+            }}
+          />
+          <div
+            className="absolute inset-x-0 bottom-0 h-40"
+            style={{ background: `linear-gradient(180deg, transparent, ${SKULK.night})` }}
           />
         </div>
         <div className="rail relative">

@@ -1,0 +1,46 @@
+<!-- Source of public/media/world-skulk.avif: open at 2560x1440 in Chrome and screenshot. Built from the real app captures. -->
+<!doctype html><html><head><meta charset="utf-8"><style>
+*{margin:0;box-sizing:border-box}
+html,body{width:2560px;height:1440px;overflow:hidden;background:#0d0720}
+.room{position:absolute;inset:0;background:
+  radial-gradient(1500px 900px at 74% 34%, #4a2390 0%, #2a1560 30%, #160b36 58%, #0b0519 100%)}
+.haze{position:absolute;border-radius:50%;filter:blur(140px)}
+.floor{position:absolute;left:0;right:0;bottom:0;height:520px;
+  background:linear-gradient(180deg, rgba(13,7,32,0) 0%, rgba(8,4,20,.75) 35%, #07030f 100%)}
+.floorline{position:absolute;left:36%;right:0;bottom:430px;height:2px;
+  background:linear-gradient(90deg,transparent,rgba(167,139,250,.5) 30%,rgba(255,122,61,.55) 70%,transparent);filter:blur(1.5px)}
+.bokeh{position:absolute;border-radius:50%}
+.stage{position:absolute;inset:0;perspective:3000px;perspective-origin:70% 40%}
+.win{position:absolute;width:960px;aspect-ratio:16/10;border-radius:26px;overflow:hidden;
+  transform-style:preserve-3d;background:#140b2e;
+  -webkit-box-reflect:below 14px linear-gradient(transparent 62%, rgba(255,255,255,.2));}
+.win img{width:100%;height:100%;object-fit:cover;object-position:left top;display:block}
+.win::after{content:"";position:absolute;inset:0;border-radius:26px;
+  box-shadow:inset 0 0 0 2px var(--rim), inset 0 0 90px -20px var(--glow);background:var(--tint);mix-blend-mode:screen}
+.fox{position:absolute;left:1500px;top:-10px;width:430px;height:430px;filter:drop-shadow(0 0 90px rgba(255,122,61,.6)) drop-shadow(0 0 200px rgba(255,94,168,.45));opacity:.96;transform:rotate(7deg)}
+.scrim{position:absolute;inset:0;background:linear-gradient(100deg, rgba(9,4,22,.94) 0%, rgba(9,4,22,.74) 30%, rgba(9,4,22,.3) 52%, rgba(9,4,22,0) 72%)}
+.vig{position:absolute;inset:0;background:radial-gradient(ellipse at 62% 45%, transparent 45%, rgba(4,2,12,.7) 100%)}
+.grain{position:absolute;inset:0;opacity:.13;mix-blend-mode:overlay;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)'/%3E%3C/svg%3E")}
+</style></head><body>
+<div class="room"></div>
+<div class="haze" style="left:1500px;top:-120px;width:900px;height:700px;background:#ff5ea8;opacity:.35"></div>
+<div class="haze" style="left:1050px;top:520px;width:1000px;height:600px;background:#ff7a3d;opacity:.32"></div>
+<div class="haze" style="left:700px;top:120px;width:800px;height:700px;background:#7c3aed;opacity:.45"></div>
+<div class="haze" style="left:1900px;top:700px;width:700px;height:500px;background:#2ee6c5;opacity:.22"></div>
+<div id="bokeh"></div>
+<img class="fox" src="../public/projects/skulk/logo.svg">
+<div class="floor"></div><div class="floorline"></div>
+<div class="stage">
+  <div class="win" style="left:2010px;top:300px;transform:translateZ(-900px) rotateY(-40deg);filter:blur(6.0px) brightness(0.72);--rim:rgba(46,230,197,.95);--glow:rgba(46,230,197,.85);--tint:rgba(46,230,197,.10)"><img src="../public/projects/skulk/table.avif"></div>
+  <div class="win" style="left:1800px;top:312px;transform:translateZ(-640px) rotateY(-38deg);filter:blur(3.6px) brightness(0.82);--rim:rgba(167,139,250,.95);--glow:rgba(167,139,250,.85);--tint:rgba(167,139,250,.10)"><img src="../public/projects/skulk/home-desktop.avif"></div>
+  <div class="win" style="left:1590px;top:326px;transform:translateZ(-400px) rotateY(-36deg);filter:blur(1.8px) brightness(0.9);--rim:rgba(255,94,168,.95);--glow:rgba(255,94,168,.85);--tint:rgba(255,94,168,.10)"><img src="../public/projects/skulk/table.avif"></div>
+  <div class="win" style="left:1370px;top:342px;transform:translateZ(-180px) rotateY(-34deg);filter:blur(0.6px) brightness(0.96);--rim:rgba(255,179,61,.95);--glow:rgba(255,179,61,.85);--tint:rgba(255,179,61,.10)"><img src="../public/projects/skulk/home-desktop.avif"></div>
+  <div class="win" style="left:1120px;top:360px;transform:translateZ(40px) rotateY(-32deg);filter:blur(0px) brightness(1);--rim:rgba(255,122,61,.95);--glow:rgba(255,122,61,.85);--tint:rgba(255,122,61,.10);box-shadow:0 60px 160px -30px rgba(255,122,61,.5), -40px 0 120px -40px rgba(124,58,237,.8)"><img src="../public/projects/skulk/home-desktop.avif"></div>
+</div>
+<div class="scrim"></div><div class="vig"></div><div class="grain"></div>
+<script>
+const b=document.getElementById('bokeh');let s=7;const r=()=>(s=(s*16807)%2147483647)/2147483647;
+const cols=['#ff7a3d','#ff5ea8','#a78bfa','#2ee6c5','#ffb33d','#fffaf3'];
+for(let i=0;i<70;i++){const d=document.createElement('div');d.className='bokeh';const z=10+r()*56;
+d.style.cssText=`left:${900+r()*1700}px;top:${r()*980}px;width:${z}px;height:${z}px;background:${cols[Math.floor(r()*cols.length)]};opacity:${.06+r()*.22};filter:blur(${4+r()*14}px)`;b.appendChild(d)}
+</script></body></html>
