@@ -24,7 +24,9 @@ WORKDIR /app
 ENV NODE_ENV=production NEXT_TELEMETRY_DISABLED=1 PORT=3000 HOSTNAME=0.0.0.0
 RUN addgroup -S app && adduser -S app -G app
 # Prisma CLI for the schema push the entrypoint runs on start.
-RUN apk add --no-cache openssl && npm install -g prisma@7.10.0
+# The npm download cache is removed in the same layer: left in, it is ~300 MB.
+RUN apk add --no-cache openssl && npm install -g prisma@7.10.0 \
+    && npm cache clean --force && rm -rf /root/.npm
 COPY --from=build --chown=app:app /app/.next/standalone ./
 COPY --from=build --chown=app:app /app/.next/static ./.next/static
 COPY --from=build --chown=app:app /app/public ./public

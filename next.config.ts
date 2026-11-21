@@ -3,6 +3,12 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
   // Self-contained server for the Docker image (see Dockerfile).
   output: "standalone",
+  // src/lib/media.ts and proposal-html.ts read from public/ at run time, so the
+  // tracer copied all of public/ into the standalone folder. The Dockerfile
+  // already copies public/ itself; without this the image carried it twice.
+  outputFileTracingExcludes: {
+    "/*": ["public/**/*"],
+  },
   images: {
     // Optimized images barely change — let browsers & Cloudflare hold them a month.
     minimumCacheTTL: 2_678_400,
