@@ -185,6 +185,18 @@ WORLDS.laqta = {
   Accent: NoAccent,
 };
 
+WORLDS.skulk = {
+  fallbackBg: "radial-gradient(120% 90% at 85% 10%, #3b1d6e 0%, #140b2e 45%, #0d0720 100%)",
+  scrim: "none",
+  fg: "#fffaf3",
+  body: "rgba(255,250,243,0.86)",
+  muted: "rgba(255,250,243,0.55)",
+  chip: { bg: "rgba(167,139,250,0.1)", fg: "#ddd0ff", border: "rgba(167,139,250,0.38)" },
+  cta: { bg: "#ff7a3d", fg: "#0d0720" },
+  link: "#ffb38a",
+  Accent: NoAccent,
+};
+
 /** Fallback world matching the site's light editorial base. */
 export const DEFAULT_WORLD: World = {
   fallbackBg: "var(--color-bg)",

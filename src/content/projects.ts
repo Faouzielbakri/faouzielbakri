@@ -431,6 +431,56 @@ export const projects: Project[] = z.array(ProjectSchema).parse([
     alt: "Laqta — AI generator for Darija video ads and social carousels",
   },
   {
+    slug: "skulk",
+    name: "Skulk",
+    tagline:
+      "An anti-detect browser: every account in a browser of its own, with its own device, location and cookies.",
+    tier: "case-study",
+    role: "Founder — sole engineer",
+    url: "https://skulk.faouzielbakri.com",
+    accent: "#ff7a3d",
+    stack: [
+      "Rust",
+      "Tauri 2",
+      "C++ (Firefox patches)",
+      "Next.js 16",
+      "PostgreSQL",
+      "Ed25519 signing",
+      "SQLite",
+    ],
+    metrics: [
+      {
+        label: "C++ patches on Firefox, each giving a profile its own stable signal",
+        value: "8",
+        source: "skulk-engine/patches",
+      },
+      {
+        label: "Unit tests in the Rust core",
+        value: "71",
+        source: "#[test] count, src-tauri",
+      },
+    ],
+    caseStudy: {
+      problem:
+        "A page can read a browser's screen, fonts, graphics card and drawing quirks and tell one machine from another. People who run many accounts need each one to look like a separate, ordinary computer, every time it opens.",
+      approach: [
+        "A Rust and Tauri desktop app owns every profile: its folder, its saved device, its proxy, and the browser process, which it starts as a normal browser with no automation channel.",
+        "Eight C++ patches on Firefox change how canvas text, WebGL and audio are produced per profile, instead of adding noise on readback, so the result is stable and survives test sites.",
+        "A Next.js server signs what each install may do with Ed25519; the app checks the signature itself and keeps working offline until the answer expires.",
+        "Three signing keys live in three places, so a break-in at the server cannot make an installed app install anything.",
+      ],
+      outcome: [
+        "The macOS app (version 0.2.0) and the server are live at skulk.faouzielbakri.com.",
+        "The camera patch is verified in a built engine; the canvas, WebGL, audio, fonts and Android patches are written and unit-tested, not yet verified in a built engine.",
+      ],
+    },
+    screenshots: {
+      desktop: ["/projects/skulk/home-desktop.avif"],
+      mobile: [],
+    },
+    alt: "Skulk — desktop app listing browser profiles, each with its own device and connection",
+  },
+  {
     slug: "universeo",
     name: "Universeo",
     tagline:
@@ -510,7 +560,7 @@ export const projects: Project[] = z.array(ProjectSchema).parse([
 ]);
 
 /** Homepage featured order — deliberate, not file order. */
-const FEATURED_ORDER = ["fasl", "magical-hekaya", "belmo", "laqta", "reso-khdma", "webtrade"];
+const FEATURED_ORDER = ["fasl", "magical-hekaya", "belmo", "laqta", "skulk", "reso-khdma", "webtrade"];
 const featuredRank = (slug: string) => {
   const i = FEATURED_ORDER.indexOf(slug);
   return i === -1 ? FEATURED_ORDER.length : i;

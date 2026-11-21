@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next";
 import { caseStudies } from "@/content/projects";
+import { skulkParts } from "@/content/skulk";
 import { getAllPosts } from "@/lib/blog";
 import { SITE_URL } from "@/lib/site-url";
 
@@ -12,6 +13,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
       lastModified,
       changeFrequency: "monthly" as const,
       priority: 0.8,
+    })),
+    ...skulkParts.map((part) => ({
+      url: `${SITE_URL}/work/skulk/${part.slug}`,
+      lastModified,
+      changeFrequency: "monthly" as const,
+      priority: 0.7,
     })),
     {
       url: `${SITE_URL}/hire`,

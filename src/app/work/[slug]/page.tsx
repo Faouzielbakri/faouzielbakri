@@ -71,7 +71,8 @@ const SEO: Record<string, { title: string; description: string; keywords: string
 };
 
 export function generateStaticParams() {
-  return caseStudies.map((p) => ({ slug: p.slug }));
+  // Skulk has its own folder (src/app/work/skulk) with sub pages.
+  return caseStudies.filter((p) => p.slug !== "skulk").map((p) => ({ slug: p.slug }));
 }
 
 export async function generateMetadata({
