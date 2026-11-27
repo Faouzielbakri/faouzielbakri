@@ -14,7 +14,7 @@ import { FORMS, findForm } from "@/content/forms";
 export const dynamicParams = false;
 
 export function generateStaticParams() {
-  return FORMS.map(({ slug }) => ({ slug }));
+  return FORMS.filter((form) => !form.external).map(({ slug }) => ({ slug }));
 }
 
 export async function generateMetadata({ params }: PageProps<"/forms/[slug]">): Promise<Metadata> {
@@ -27,7 +27,7 @@ export async function generateMetadata({ params }: PageProps<"/forms/[slug]">): 
 
 export default async function FormPage({ params }: PageProps<"/forms/[slug]">) {
   const form = findForm((await params).slug);
-  if (!form) notFound();
+  if (!form || form.external) notFound();
   const [lead, accent] = form.heading;
 
   return (

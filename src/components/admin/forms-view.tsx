@@ -42,11 +42,11 @@ export function FormsView({ report, now }: { report: FormsReport; now: number })
               </p>
             </div>
             <Link
-              href={`/forms/${form.slug}`}
+              href={form.external ?? `/forms/${form.slug}`}
               target="_blank"
               className="inline-flex shrink-0 items-center gap-1 rounded-full border border-line px-3 py-1 text-[12px] text-ink-soft transition-colors hover:border-ink hover:text-ink"
             >
-              Open form <ArrowUpRight className="size-3.5" aria-hidden />
+              {form.external ? "Open page" : "Open form"} <ArrowUpRight className="size-3.5" aria-hidden />
             </Link>
           </div>
 

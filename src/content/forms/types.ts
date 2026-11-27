@@ -42,6 +42,11 @@ export type FormDefinition = {
   title: string;
   /** Who it was sent to, for the dashboard. */
   client: string;
+  /**
+   * Set when the answers come from a page on another site, which posts to the
+   * same intake. Such a form has no /forms/<slug> page; this is where it lives.
+   */
+  external?: string;
   eyebrow: string;
   /** The page heading; the last word is set in the accent italic. */
   heading: [string, string];
