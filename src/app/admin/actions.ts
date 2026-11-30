@@ -49,3 +49,69 @@ export async function removeFormResponse(formData: FormData) {
   if (Number.isInteger(id) && id > 0) await db()?.formResponse.deleteMany({ where: { id } });
   redirect("/admin?view=forms");
 }
+
+const CHANNELS = ["email", "linkedin", "x", "form"];
+const text = (value: unknown, max: number) => (typeof value === "string" ? value.trim().slice(0, max) : "");
+
+/**
+ * Loads a pasted list of messages: [{ campaign, name, role?, channel, target,
+ * subject?, body, note? }]. Pasting again updates the wording of anything not
+ * sent yet and leaves sent messages exactly as they went out.
+ */
+export async function importOutreach(formData: FormData) {
+  if (!(await isAdmin())) redirect("/admin");
+  const prisma = db();
+  let list: unknown = null;
+  try {
+    list = JSON.parse(String(formData.get("json") ?? ""));
+  } catch {}
+  if (!prisma || !Array.isArray(list)) redirect("/admin?view=outreach&bad=1");
+
+  let position = 0;
+  for (const item of list.slice(0, 200) as Record<string, unknown>[]) {
+    const campaign = text(item?.campaign, 60);
+    const name = text(item?.name, 120);
+    const channel = text(item?.channel, 20);
+    const target = text(item?.target, 500);
+    const body = text(item?.body, 8000);
+    if (!/^[a-z0-9-]+$/.test(campaign) || !name || !CHANNELS.includes(channel) || !target || !body) continue;
+    const fields = {
+      position: position++,
+      role: text(item.role, 160) || null,
+      target,
+      subject: text(item.subject, 300) || null,
+      body,
+      note: text(item.note, 500) || null,
+    };
+    const key = { campaign_name_channel: { campaign, name, channel } };
+    const existing = await prisma.outreach.findUnique({ where: key });
+    if (!existing) await prisma.outreach.create({ data: { campaign, name, channel, ...fields } });
+    else if (!existing.sentAt) await prisma.outreach.update({ where: key, data: fields });
+  }
+  redirect("/admin?view=outreach");
+}
+
+/** Stamps a message as sent or answered, or clears the stamp when pressed again. */
+export async function markOutreach(formData: FormData) {
+  if (!(await isAdmin())) redirect("/admin");
+  const id = Number(formData.get("id"));
+  const field = formData.get("field") === "replied" ? "repliedAt" : "sentAt";
+  const prisma = db();
+  if (prisma && Number.isInteger(id) && id > 0) {
+    const row = await prisma.outreach.findUnique({ where: { id } });
+    if (row) {
+      const next = row[field] ? null : new Date();
+      // A message that was not sent cannot have been answered.
+      const data = field === "sentAt" && !next ? { sentAt: null, repliedAt: null } : { [field]: next };
+      await prisma.outreach.update({ where: { id }, data });
+    }
+  }
+  redirect("/admin?view=outreach");
+}
+
+export async function removeOutreach(formData: FormData) {
+  if (!(await isAdmin())) redirect("/admin");
+  const id = Number(formData.get("id"));
+  if (Number.isInteger(id) && id > 0) await db()?.outreach.deleteMany({ where: { id } });
+  redirect("/admin?view=outreach");
+}

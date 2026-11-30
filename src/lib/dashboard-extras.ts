@@ -202,3 +202,37 @@ export async function loadForms() {
       }),
   }));
 }
+
+export type OutreachReport = Awaited<ReturnType<typeof loadOutreach>>;
+
+/** Every message I planned to send, grouped by campaign in sending order. */
+export async function loadOutreach() {
+  const prisma = db();
+  const rows = prisma
+    ? await prisma.outreach.findMany({ orderBy: [{ campaign: "asc" }, { position: "asc" }, { id: "asc" }] })
+    : [];
+  const campaigns = new Map<string, ReturnType<typeof shape>[]>();
+  const shape = (row: (typeof rows)[number]) => ({
+    id: row.id,
+    name: row.name,
+    role: row.role,
+    channel: row.channel,
+    target: row.target,
+    subject: row.subject,
+    body: row.body,
+    note: row.note,
+    sentAt: row.sentAt?.getTime() ?? null,
+    repliedAt: row.repliedAt?.getTime() ?? null,
+  });
+  for (const row of rows) {
+    campaigns.set(row.campaign, [...(campaigns.get(row.campaign) ?? []), shape(row)]);
+  }
+  return {
+    connected: Boolean(prisma),
+    campaigns: [...campaigns].map(([campaign, messages]) => ({
+      campaign,
+      proposal: PROPOSALS.find((p) => p.slug === campaign) ?? null,
+      messages,
+    })),
+  };
+}

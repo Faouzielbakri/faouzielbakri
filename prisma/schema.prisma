@@ -65,3 +65,29 @@ model FormResponse {
   @@unique([slug, respondent])
   @@index([slug, updatedAt])
 }
+
+/// One message I mean to send to one person: who, where, the exact text, and
+/// whether it went out and came back. The people and the wording live only in
+/// the database (pasted in from /admin), never in this public repository.
+model Outreach {
+  id        Int       @id @default(autoincrement())
+  createdAt DateTime  @default(now())
+  /// Groups the messages of one push, e.g. a proposal's slug.
+  campaign  String
+  /// Sending order inside the campaign.
+  position  Int       @default(0)
+  name      String
+  role      String?
+  /// email | linkedin | x | form
+  channel   String
+  /// The address, or the profile / form link.
+  target    String
+  subject   String?
+  body      String
+  note      String?
+  sentAt    DateTime?
+  repliedAt DateTime?
+
+  @@unique([campaign, name, channel])
+  @@index([campaign, position])
+}
